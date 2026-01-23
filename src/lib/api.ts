@@ -1,6 +1,6 @@
 import type { Course } from "@/types/course";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 // Get auth token from localStorage
 function getAuthToken(): string | null {
@@ -33,7 +33,7 @@ const normalizeCourse = (raw: any): Course => ({
 
 // Authentication APIs
 export async function login(email: string, password: string) {
-  const response = await fetch(`${API_BASE_URL}/auth/login`, {
+  const response = await fetch(`${API}/api/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
@@ -48,7 +48,7 @@ export async function login(email: string, password: string) {
 }
 
 export async function register(username: string, email: string, password: string) {
-  const response = await fetch(`${API_BASE_URL}/auth/register`, {
+  const response = await fetch(`${API}/api/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, email, password }),
@@ -78,7 +78,7 @@ export async function getCurrentUser() {
 
 // Course APIs
 export async function saveCourse(course: Course): Promise<Course> {
-  const response = await fetch(`${API_BASE_URL}/courses`, {
+  const response = await fetch(`${API}/api/courses`, {
     method: "POST",
     headers: getAuthHeaders(),
     body: JSON.stringify(course),
@@ -99,7 +99,7 @@ export async function generateCourse(input: {
   duration: string;
   language: string;
 }): Promise<Course> {
-  const response = await fetch(`${API_BASE_URL}/generate-course`, {
+  const response = await fetch(`${API}/api/generate-course`, {
     method: "POST",
     headers: getAuthHeaders(),
     body: JSON.stringify(input),
@@ -122,7 +122,7 @@ export async function generateCourse(input: {
 }
 
 export async function getUserCourses(): Promise<Course[]> {
-  const response = await fetch(`${API_BASE_URL}/courses`, {
+  const response = await fetch(`${API}/api/courses`, {
     method: "GET",
     headers: getAuthHeaders(),
   });
@@ -137,7 +137,7 @@ export async function getUserCourses(): Promise<Course[]> {
 }
 
 export async function deleteCourse(courseId: string): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/courses/${courseId}`, {
+  const response = await fetch(`${API}/api/courses/${courseId}`, {
     method: "DELETE",
     headers: getAuthHeaders(),
   });
