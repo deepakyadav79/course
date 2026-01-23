@@ -3,7 +3,7 @@ services:
     name: intellipath-frontend
     env: static
     buildCommand: npm run build
-    staticPublishPath: ./dist
+    staticPublishPath: dist
     envVars:
       - key: VITE_API_URL
         value: https://course-4-0ird.onrender.com
