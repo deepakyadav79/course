@@ -27,7 +27,7 @@ function requireEnv(name) {
   return value;
 }
 
-async function openRouterGenerateCourse({ topic, skillLevel, duration, language }) {
+async function openRouterGenerateCourse({ topic, skillLevel, duration, language }, attempt = 1, customMaxTokens = 15000) {
   const apiKey = requireEnv('OPENROUTER_API_KEY');
   const model = process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini';
 
@@ -71,6 +71,8 @@ Constraints:
 - Each module has 5 quiz questions.
 - Use unique stable ids like "module-1", "q1-1", etc.`;
 
+  console.log(`📡 OpenRouter Request: ${model}, max_tokens=${customMaxTokens}, attempt=${attempt}`);
+
   const resp = await fetch(OPENROUTER_API_URL, {
     method: 'POST',
     headers: {
@@ -84,14 +86,38 @@ Constraints:
         { role: 'user', content: user },
       ],
       temperature: 0.7,
-      max_tokens: 15000,
+      max_tokens: customMaxTokens,
       response_format: { type: 'json_object' },
     }),
   });
 
   if (!resp.ok) {
-    const text = await resp.text();
-    throw new Error(`OpenRouter error: ${resp.status} ${text}`);
+    const errorText = await resp.text();
+
+    // Handle 402 Payment Required specifically by retrying with fewer tokens if possible
+    if (resp.status === 402 && attempt === 1) {
+      console.warn('⚠️ OpenRouter 402 error: insufficient credits or max_tokens too high');
+
+      // Extract "can only afford X" from message if possible
+      const affordMatch = errorText.match(/can only afford (\d+)/i);
+      if (affordMatch && affordMatch[1]) {
+        const affordable = parseInt(affordMatch[1], 10);
+        console.log(`📈 Auto-adjusting max_tokens to affordable limit: ${affordable}`);
+
+        // Retry once with slightly less than affordable for safety (buffer of 200)
+        const safeMax = Math.max(1000, affordable - 200);
+
+        if (safeMax > 1500) { // Only retry if we can afford a decent course
+          console.log(`🔄 Retrying with max_tokens=${safeMax}...`);
+          return await openRouterGenerateCourse({ topic, skillLevel, duration, language }, 2, safeMax);
+        } else {
+          console.error('❌ Affordable tokens too low for course generation');
+          throw new Error(`Insufficient credits: You can only afford ${affordable} tokens, but at least 1500 are needed.`);
+        }
+      }
+    }
+
+    throw new Error(`OpenRouter error: ${resp.status} ${errorText}`);
   }
 
   const data = await resp.json();
