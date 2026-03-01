@@ -148,3 +148,25 @@ export async function deleteCourse(courseId: string): Promise<void> {
   }
 }
 
+export async function chatWithMentor(message: string, context?: any): Promise<string> {
+  const response = await fetch(`${API}/api/chat`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ message, context }),
+  });
+
+  if (!response.ok) {
+    let errorMessage = "Failed to chat";
+    try {
+      const errorData = await response.json();
+      errorMessage = errorData.msg || errorData.error || errorMessage;
+    } catch {
+      const text = await response.text();
+      errorMessage = text || errorMessage;
+    }
+    throw new Error(errorMessage);
+  }
+
+  const data = await response.json();
+  return data.reply;
+}

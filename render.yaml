@@ -2,6 +2,7 @@ services:
   - type: web
     name: intellipath-frontend
     env: static
+    installCommand: npm install
     buildCommand: npm run build
     staticPublishPath: dist
     envVars:

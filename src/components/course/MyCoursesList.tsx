@@ -72,7 +72,7 @@ export function MyCoursesList({ courses, onSelectCourse, onDeleteCourse, isLoadi
                 <CardContent className="p-6 flex flex-col flex-1">
                   <div className="flex items-start justify-between mb-4">
                     <Badge variant="secondary" className="mb-2">
-                      {course.difficulty.charAt(0).toUpperCase() + course.difficulty.slice(1)}
+                      {(course.difficulty || 'beginner').charAt(0).toUpperCase() + (course.difficulty || 'beginner').slice(1)}
                     </Badge>
                     {onDeleteCourse && (
                       <Button

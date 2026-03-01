@@ -45,28 +45,28 @@ const Index = () => {
 
     setIsGenerating(true);
     setSaveError(null);
-    
+
     try {
       // Backend calls OpenRouter API to generate course based on user input
       // The backend automatically saves the course to MongoDB
       const generatedAndSaved = await generateCourse(input);
-      
+
       // Verify the course was saved (has an ID)
       if (!generatedAndSaved.id) {
         throw new Error('Course was generated but not saved properly');
       }
-      
+
       console.log('✅ Course generated and saved:', generatedAndSaved.id);
-      
+
       // Show success notification
       toast.success("Course Generated!", {
         description: `"${generatedAndSaved.title}" has been saved to your courses.`,
         icon: <CheckCircle2 className="w-5 h-5" />,
       });
-      
+
       setCourse(generatedAndSaved);
       setView("overview");
-      
+
       // Immediately refresh the courses list to show the new course
       if (isAuthenticated) {
         // Small delay to ensure backend has fully saved
@@ -95,7 +95,7 @@ const Index = () => {
 
   const loadMyCourses = async () => {
     if (!isAuthenticated) return;
-    
+
     setIsLoadingCourses(true);
     try {
       const courses = await getUserCourses();
@@ -135,7 +135,7 @@ const Index = () => {
 
   const handleModuleComplete = (result: QuizResult) => {
     if (!course) return;
-    
+
     setCourse({
       ...course,
       modules: course.modules.map((m) =>
@@ -210,7 +210,7 @@ const Index = () => {
               </Button>
             )}
           </div>
-          
+
           <div className="flex items-center gap-4">
             {course && (
               <div className="hidden md:flex items-center gap-4 text-sm text-muted-foreground">
@@ -224,24 +224,24 @@ const Index = () => {
                 </span>
               </div>
             )}
-            
+
             {isAuthenticated && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="flex items-center gap-2">
                     <Avatar className="w-8 h-8">
                       <AvatarFallback className="bg-primary text-primary-foreground">
-                        {user.username.charAt(0).toUpperCase()}
+                        {(user?.username || 'U').charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="hidden sm:inline">{user.username}</span>
+                    <span className="hidden sm:inline">{user?.username || 'User'}</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuLabel>
                     <div className="flex flex-col">
-                      <span>{user.username}</span>
-                      <span className="text-xs text-muted-foreground font-normal">{user.email}</span>
+                      <span>{user?.username || 'User'}</span>
+                      <span className="text-xs text-muted-foreground font-normal">{user?.email || ''}</span>
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
@@ -281,7 +281,7 @@ const Index = () => {
                   <Sparkles className="w-4 h-4" />
                   AI-Powered Learning Platform
                 </motion.div>
-                
+
                 <motion.h1
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -291,14 +291,14 @@ const Index = () => {
                   Learn Anything with
                   <span className="gradient-text block">Your Personal AI Tutor</span>
                 </motion.h1>
-                
+
                 <motion.p
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
                   className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8"
                 >
-                  Generate personalized courses with adaptive learning, interactive quizzes, 
+                  Generate personalized courses with adaptive learning, interactive quizzes,
                   and an AI mentor that adapts to your pace.
                 </motion.p>
 

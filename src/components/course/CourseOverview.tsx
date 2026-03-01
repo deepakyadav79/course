@@ -27,7 +27,7 @@ export function CourseOverview({ course, onSelectModule }: CourseOverviewProps) 
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjA1KSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-30"></div>
         <div className="relative">
           <Badge variant="secondary" className="mb-4 bg-white/20 text-white border-white/30">
-            {course.difficulty.charAt(0).toUpperCase() + course.difficulty.slice(1)} Level
+            {(course.difficulty || 'beginner').charAt(0).toUpperCase() + (course.difficulty || 'beginner').slice(1)} Level
           </Badge>
           <h1 className="text-3xl md:text-4xl font-display font-bold mb-3">{course.title}</h1>
           <p className="text-primary-foreground/80 max-w-2xl mb-6">{course.description}</p>
@@ -111,11 +111,10 @@ export function CourseOverview({ course, onSelectModule }: CourseOverviewProps) 
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center font-semibold ${
-                          module.completed
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center font-semibold ${module.completed
                             ? "bg-success/10 text-success"
                             : "bg-primary/10 text-primary"
-                        }`}
+                          }`}
                       >
                         {module.completed ? <CheckCircle2 className="w-5 h-5" /> : index + 1}
                       </div>

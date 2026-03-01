@@ -18,7 +18,7 @@ const MENTOR_RESPONSES: Record<string, string> = {
 - Help you understand your mistakes
 
 What would you like to learn about today?`,
-  
+
   help: `Of course! I'm your AI learning mentor. Here's how I explain things:
 
 1. **Simple Explanation** - Easy to understand overview
@@ -74,46 +74,32 @@ export function AIMentorChat() {
     setInput("");
     setIsTyping(true);
 
-    // Simulate AI response
-    setTimeout(() => {
-      const lowerInput = input.toLowerCase();
-      let response = `Great question! Let me help you understand this better.
+    setTimeout(async () => {
+      try {
+        const { chatWithMentor } = await import("@/lib/api");
+        const reply = await chatWithMentor(input);
 
-**Simple Explanation:**
-${input.length > 20 ? "This is an interesting topic" : "Let me clarify"}. The key concept here involves understanding the fundamentals and building from there.
+        const assistantMessage: ChatMessage = {
+          id: (Date.now() + 1).toString(),
+          role: "assistant",
+          content: reply,
+          timestamp: new Date(),
+        };
 
-**Technical Explanation:**
-From a technical perspective, this involves several interconnected components working together to achieve the desired outcome.
-
-**Real-World Analogy:**
-Think of it like building blocks - each piece supports the next, and together they create something greater.
-
-**Common Mistakes to Avoid:**
-- Don't rush through the basics
-- Make sure to practice regularly
-- Always test your understanding
-
-**Check Your Understanding:**
-Can you explain this concept back to me in your own words?
-
-Keep up the great work! 🌟`;
-
-      if (lowerInput.includes("help")) {
-        response = MENTOR_RESPONSES.help;
-      } else if (lowerInput.includes("stuck") || lowerInput.includes("confused")) {
-        response = MENTOR_RESPONSES.stuck;
+        setMessages((prev) => [...prev, assistantMessage]);
+      } catch (err) {
+        console.error("Mentor chat error:", err);
+        const errorMessage: ChatMessage = {
+          id: (Date.now() + 1).toString(),
+          role: "assistant",
+          content: "I'm having trouble connecting to my knowledge base right now. Please try again later.",
+          timestamp: new Date(),
+        };
+        setMessages((prev) => [...prev, errorMessage]);
+      } finally {
+        setIsTyping(false);
       }
-
-      const assistantMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: response,
-        timestamp: new Date(),
-      };
-
-      setMessages((prev) => [...prev, assistantMessage]);
-      setIsTyping(false);
-    }, 1500);
+    }, 100);
   };
 
   return (
@@ -182,11 +168,10 @@ Keep up the great work! 🌟`;
                     className={`flex gap-3 ${message.role === "user" ? "flex-row-reverse" : ""}`}
                   >
                     <div
-                      className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                        message.role === "user"
+                      className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${message.role === "user"
                           ? "bg-primary text-primary-foreground"
                           : "bg-gradient-to-br from-primary to-[hsl(280,75%,55%)] text-primary-foreground"
-                      }`}
+                        }`}
                     >
                       {message.role === "user" ? (
                         <User className="w-4 h-4" />
@@ -195,11 +180,10 @@ Keep up the great work! 🌟`;
                       )}
                     </div>
                     <div
-                      className={`max-w-[80%] p-3 rounded-2xl text-sm ${
-                        message.role === "user"
+                      className={`max-w-[80%] p-3 rounded-2xl text-sm ${message.role === "user"
                           ? "bg-primary text-primary-foreground rounded-tr-md"
                           : "bg-card shadow-sm rounded-tl-md"
-                      }`}
+                        }`}
                     >
                       <div className="whitespace-pre-wrap prose prose-sm max-w-none [&>*]:my-1 [&>ul]:ml-4 [&>ol]:ml-4">
                         {message.content.split("\n").map((line, i) => {

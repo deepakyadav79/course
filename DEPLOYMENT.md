@@ -64,7 +64,7 @@ VITE_API_BASE_URL=https://your-backend-api.com/api
    ```
 
 3. **Add Environment Variables:**
-   ```bash
+   ```bash`
    railway variables set MONGO_URI="your-mongo-uri"
    railway variables set JWT_SECRET="your-jwt-secret"
    railway variables set OPENROUTER_API_KEY="your-key"

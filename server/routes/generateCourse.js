@@ -84,6 +84,7 @@ Constraints:
         { role: 'user', content: user },
       ],
       temperature: 0.7,
+      max_tokens: 15000,
       response_format: { type: 'json_object' },
     }),
   });
@@ -122,7 +123,7 @@ async function youtubeSearchVideos({ query, maxResults = 3 }) {
 
     console.log(`🔍 Searching YouTube for: "${query}"`);
     const resp = await fetch(url.toString());
-    
+
     if (!resp.ok) {
       const errorText = await resp.text();
       console.error(`❌ YouTube API error (${resp.status}):`, errorText);
@@ -131,7 +132,7 @@ async function youtubeSearchVideos({ query, maxResults = 3 }) {
 
     const data = await resp.json();
     const items = Array.isArray(data?.items) ? data.items : [];
-    
+
     if (items.length === 0) {
       console.log(`⚠️ No YouTube videos found for: "${query}"`);
       return [];
@@ -143,9 +144,9 @@ async function youtubeSearchVideos({ query, maxResults = 3 }) {
       const snippet = it?.snippet || {};
       const videoUrl = videoId ? `https://www.youtube.com/watch?v=${videoId}` : null;
       const thumbnail = snippet.thumbnails?.high?.url || snippet.thumbnails?.medium?.url || snippet.thumbnails?.default?.url || null;
-      
+
       console.log(`   📹 Video: "${snippet.title}" - URL: ${videoUrl ? '✅' : '❌'}, Thumbnail: ${thumbnail ? '✅' : '❌'}`);
-      
+
       return {
         title: snippet.title || query,
         explanation: (snippet.description || snippet.title || 'YouTube video tutorial').substring(0, 200),
@@ -155,13 +156,13 @@ async function youtubeSearchVideos({ query, maxResults = 3 }) {
         thumbnail: thumbnail,
       };
     });
-    
+
     // Ensure all videos have URLs (filter out invalid ones)
     const validVideos = videos.filter(v => v.url);
     if (validVideos.length < videos.length) {
       console.log(`⚠️ Filtered out ${videos.length - validVideos.length} videos without URLs`);
     }
-    
+
     return validVideos;
   } catch (err) {
     console.error('❌ YouTube API fetch error:', err.message);
@@ -173,7 +174,7 @@ async function youtubeSearchVideos({ query, maxResults = 3 }) {
 router.post('/', requireAuth, async (req, res) => {
   try {
     const { topic, skillLevel, duration, language } = req.body || {};
-    
+
     // Validate required user inputs
     if (!topic || !topic.trim()) {
       return res.status(400).json({ msg: 'Course topic is required', error: 'Missing topic' });
@@ -182,11 +183,11 @@ router.post('/', requireAuth, async (req, res) => {
     console.log(`Generating course via OpenRouter: topic="${topic}", skillLevel="${skillLevel}", duration="${duration}", language="${language}"`);
 
     // Call OpenRouter API with user inputs - generates fresh course content
-    const generated = await openRouterGenerateCourse({ 
-      topic: topic.trim(), 
-      skillLevel: skillLevel || 'beginner', 
-      duration: duration || '4 weeks', 
-      language: language || 'English' 
+    const generated = await openRouterGenerateCourse({
+      topic: topic.trim(),
+      skillLevel: skillLevel || 'beginner',
+      duration: duration || '4 weeks',
+      language: language || 'English'
     });
 
     // Ensure required fields from user input
@@ -200,7 +201,7 @@ router.post('/', requireAuth, async (req, res) => {
     if (process.env.YOUTUBE_API_KEY && Array.isArray(generated.modules)) {
       console.log(`📺 Enriching ${generated.modules.length} modules with YouTube videos...`);
       let totalVideosAdded = 0;
-      
+
       for (const m of generated.modules) {
         // Try multiple search queries to find relevant videos
         const queries = [
@@ -208,7 +209,7 @@ router.post('/', requireAuth, async (req, res) => {
           `${topic} ${m.title} tutorial`,
           `${m.title} ${generated.difficulty} tutorial`,
         ];
-        
+
         let ytVideos = [];
         for (const query of queries) {
           const yt = await youtubeSearchVideos({ query, maxResults: 3 });
@@ -217,7 +218,7 @@ router.post('/', requireAuth, async (req, res) => {
             break; // Use first successful query
           }
         }
-        
+
         if (ytVideos.length > 0) {
           // Merge YouTube videos with existing AI-generated resources
           // YouTube videos come first, then AI-generated ones
@@ -240,7 +241,7 @@ router.post('/', requireAuth, async (req, res) => {
           }
         }
       }
-      
+
       console.log(`📊 Total YouTube videos added: ${totalVideosAdded} across ${generated.modules.length} modules`);
     } else {
       console.log('⚠️ YouTube API key not configured in server/.env - YouTube videos will not be included');
@@ -262,13 +263,13 @@ router.post('/', requireAuth, async (req, res) => {
       console.log(`   Title: "${saved.title}"`);
       console.log(`   Modules: ${saved.modules.length}`);
       console.log(`   User ID: ${saved.userId}`);
-      
+
       // Verify the save by checking if we can retrieve it
       const verify = await Course.findById(saved._id);
       if (!verify) {
         throw new Error('Course save verification failed');
       }
-      
+
       return res.status(201).json(saved);
     } catch (saveError) {
       console.error('❌ Failed to save course to MongoDB:', saveError.message);
@@ -276,11 +277,11 @@ router.post('/', requireAuth, async (req, res) => {
     }
   } catch (err) {
     console.error('Course generation error:', err.message);
-    const statusCode = err.message.includes('Missing required env var') ? 500 : 
-                       err.message.includes('OpenRouter error') ? 502 : 500;
-    return res.status(statusCode).json({ 
-      msg: 'Course generation failed', 
-      error: err.message 
+    const statusCode = err.message.includes('Missing required env var') ? 500 :
+      err.message.includes('OpenRouter error') ? 502 : 500;
+    return res.status(statusCode).json({
+      msg: 'Course generation failed',
+      error: err.message
     });
   }
 });
